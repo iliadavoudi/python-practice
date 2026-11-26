@@ -1,0 +1,51 @@
+import sqlite3
+db = sqlite3.connect("accounts.db")
+cursor = db.cursor()
+
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS accounts(
+    name TEXT,
+    password TEXT
+)
+""")
+
+
+
+def main():
+    name = input("Enter your name: ")
+    password = input("Enter your password: ")
+
+    result = account(name, password)
+    print(result)
+
+
+def account(name, password):
+    cursor.execute(
+       "SELECT * FROM accounts WHERE name = ? and password = ?",
+       (name, password)
+   )
+    user = cursor.fetchone()
+
+    if user:
+        return "welcome!!you can enter"
+
+    ask = input(
+        "You do not have an account!\nDo you want to create one? (yes/no): "
+    )
+
+    if ask.lower() == "yes":
+        name = input("Enter your name: ")
+        password = input("Enter your password: ")
+
+        cursor.execute(
+            "INSERT INTO accounts (name,password) VALUES (?, ?)",
+            (name, password)
+        )
+        db.commit()
+        return "Account created successfully!"
+
+    return "Goodbye!"
+
+db.commit()
+main()
+db.close()
